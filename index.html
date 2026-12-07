@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leitor de Candles</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--mut:#666;--card:#f3f3f5;--bd:#d6d6dc;--sel:#e2e8ff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--fg:#ececf0;--mut:#9a9aa6;--card:#202128;--bd:#34353f;--sel:#2b3358;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--fg:#ececf0;--mut:#9a9aa6;--card:#202128;--bd:#34353f;--sel:#2b3358;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:900px;margin:0 auto;padding:12px}
+h1{font-size:19px;margin:4px 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+select,.b{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:inherit;cursor:pointer}
+.b[aria-pressed="true"]{background:var(--sel);border-color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0}
+.grid .b{text-align:left;font-size:13px;display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--mut)}
+.mut{color:var(--mut);font-size:12px}
+canvas{width:100%;height:340px;display:block;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+#out{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.m{border-left:4px solid var(--mut);background:var(--card);padding:8px 10px;border-radius:6px;font-size:14px}
+.m.up{border-color:#16a34a}.m.dn{border-color:#dc2626}.m.warn{border-color:#f59e0b}.m.info{border-color:#3b82f6}
+:root{--bg:#f2f4f8;--fg:#121a27;--mut:#5d6b80;--card:#fff;--bd:#d9dfe9;--up:#128a4a;--dn:#d33a3a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1520;--fg:#e8edf5;--mut:#8a98ad;--card:#172131;--bd:#28344a;--up:#2fbf71;--dn:#ef5b5b}}
+:root[data-theme="dark"]{--bg:#0e1520;--fg:#e8edf5;--mut:#8a98ad;--card:#172131;--bd:#28344a;--up:#2fbf71;--dn:#ef5b5b}
+body{font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#app{padding:16px 14px 32px}
+.hd{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.hd h1{flex:1;margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--fg);color:var(--bg);display:grid;place-items:center}
+.live{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid var(--bd);background:var(--card);display:flex;gap:6px;align-items:center}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--up);animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.live::before{animation:none}}
+.ic{padding:6px 10px}
+.row{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:10px;margin-bottom:6px}
+select{flex:1 1 160px;font-weight:700;border-radius:10px;background:var(--bg)}
+.b{border-radius:10px;font-weight:600;transition:background .15s,border-color .15s}
+label.b{color:var(--mut);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.seg .b{border:0;border-radius:0;padding:9px 14px;background:var(--bg)}
+.seg .b[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:12px 0}
+.grid .b{padding:10px 12px;border-radius:12px;background:var(--card)}
+.grid .b[aria-pressed="true"]{background:var(--card);border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.grid .b[aria-pressed="false"]{background:transparent;border-style:dashed;color:var(--mut)}
+.dot{width:12px;height:12px;background:var(--fg)}
+.grid .b[aria-pressed="false"] .dot{background:transparent!important;box-shadow:inset 0 0 0 2px var(--mut)}
+.gl{grid-column:1/-1;font-size:13px;font-weight:700;margin-top:6px}
+.q{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;background:var(--card);border:1px solid var(--bd);border-bottom:0;border-radius:16px 16px 0 0;padding:14px 14px 8px}
+.an{font-size:17px;font-weight:800}
+.pr{text-align:right}
+#px{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.chg{font-size:13px;font-weight:700;margin-top:4px}.chg.u{color:var(--up)}.chg.d{color:var(--dn)}
+canvas{height:360px;background:var(--card);border-top:0;border-radius:0 0 16px 16px}
+#out{gap:8px;margin:14px 0}
+.m{background:var(--card);border:1px solid var(--bd);border-left-width:4px;border-radius:12px;padding:11px 13px;line-height:1.5}
+.m::before{margin-right:8px;font-weight:800}
+.m.up{border-left-color:var(--up)}.m.dn{border-left-color:var(--dn)}
+.m.up::before{content:"▲";color:var(--up)}.m.dn::before{content:"▼";color:var(--dn)}.m.warn::before{content:"⚠";color:#d98a00}.m.info::before{content:"ℹ";color:var(--mut)}
+.clk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.ct{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ct.on{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.cl,.cs{font-size:12px;color:var(--mut);font-weight:600}
+.ct b{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.ct b.lo{color:var(--dn)}
+.pb{height:4px;border-radius:4px;background:var(--bd);overflow:hidden;margin-top:4px}
+.pb u{display:block;height:100%;width:0;background:var(--fg);text-decoration:none}
+.pb u.lo{background:var(--dn)}
+@media (max-width:480px){.ct{padding:9px 10px}.ct b{font-size:18px}}
+.m.up{--fc:var(--up)}.m.dn{--fc:var(--dn)}.m.warn{--fc:#f59e0b}
+@keyframes fl{50%{background:color-mix(in srgb,var(--fc,#f59e0b) 30%,var(--card))}}
+.m.fl{animation:fl 1s ease-in-out infinite}
+.ban{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;margin:0 -14px 10px;padding:11px 14px;background:#f59e0b;color:#1a1200;font-weight:800;text-align:center;animation:bn 1s ease-in-out infinite}
+.ban[hidden]{display:none}
+@keyframes bn{50%{background:#dc2626;color:#fff}}
+@media (prefers-reduced-motion:reduce){.m.fl,.ban{animation:none}.m.fl{box-shadow:inset 0 0 0 2px var(--fc)}}
+.lgd{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin:12px 0}
+.lt{font-size:13px;font-weight:700;margin-bottom:6px}
+.lh,.lr{display:grid;grid-template-columns:14px 46px 1fr 1fr;gap:8px;align-items:center;padding:6px 0}
+.lh{font-size:12px;color:var(--mut);font-weight:600;border-bottom:1px solid var(--bd)}
+.lh span:nth-child(n+3){text-align:right}
+.lr+.lr{border-top:1px solid var(--bd)}
+.lr.off{opacity:.4}
+.lr .lv{font-weight:700;text-align:right}.lr .rs{color:var(--dn)}.lr .sp{color:var(--up)}
+.live.sim::before{background:#f59e0b;animation:none}
+</style></head><body><div id="app"><div id="ban" class="ban" role="alert" hidden></div>
+<div class="hd"><div class="logo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 3v14M10 6v11M15 2v12"/></svg></div><h1>Leitor de Candles</h1><span class="live" id="lv">Simulação ao vivo</span><button class="b ic" id="th" aria-label="Alternar tema claro e escuro">◐</button></div>
+<div class="row"><select id="as" aria-label="Ativo"></select>
+<div class="seg"><button class="b" id="t5" aria-pressed="true">5 min</button><button class="b" id="t15" aria-pressed="false">15 min</button></div>
+<label class="b">Importar CSV (1 min)<input type="file" id="f" accept=".csv,.txt" hidden></label></div>
+<div id="src" class="mut"></div>
+<div class="clk">
+<div class="ct"><span class="cl">Hora local</span><b id="ck">--:--:--</b><span class="cs" id="ckd"></span></div>
+<div class="ct" id="c5"><span class="cl">Candle de 5 min fecha em</span><b id="cd5">--:--</b><span class="cs" id="m5"></span><span class="pb"><u id="p5"></u></span></div>
+<div class="ct" id="c15"><span class="cl">Candle de 15 min fecha em</span><b id="cd15">--:--</b><span class="cs" id="m15"></span><span class="pb"><u id="p15"></u></span></div>
+</div>
+<div id="tg" class="grid"></div>
+<div class="q"><div><div class="an" id="an"></div><div class="mut" id="tfl"></div></div><div class="pr"><div id="px"></div><div class="chg" id="chg"></div></div></div><canvas id="cv"></canvas>
+<div class="lgd"><div class="lt">Suportes e resistências, do maior (4h) ao menor (5 min)</div><div class="lh"><span></span><span>Tempo</span><span>Resistência</span><span>Suporte</span></div><div id="lg"></div></div>
+<div id="out"></div>
+<p class="mut">Ferramenta de apoio à análise, não é recomendação de investimento. Opções binárias e CFDs têm alto risco de perda.</p>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const TFC={240:['4h','#8b5cf6'],60:['1h','#3b82f6'],30:['30m','#14b8a6'],15:['15m','#f59e0b'],5:['5m','#ec4899']};
+const G={'Forex':['EUR/USD','GBP/USD','USD/JPY','AUD/USD','USD/CAD','USD/CHF','NZD/USD','EUR/GBP','EUR/JPY','GBP/JPY','AUD/JPY','EUR/AUD','EUR/CAD','EUR/CHF','GBP/AUD','GBP/CAD','GBP/CHF','AUD/CAD','AUD/CHF','CAD/JPY','CHF/JPY','NZD/JPY','USD/MXN','USD/NOK','USD/SEK','USD/ZAR','USD/TRY','USD/BRL'],'Cripto':['BTC/USD','ETH/USD','LTC/USD','XRP/USD','SOL/USD','ADA/USD','DOGE/USD','BNB/USD'],'Ações':['Apple','Tesla','Amazon','Google','Microsoft','Meta','Netflix','Nvidia','Nike','Coca-Cola','Intel','Alibaba'],'Commodities':['Ouro','Prata','Petróleo WTI','Petróleo Brent','Gás natural'],'Índices':['US500','US100','US30','GER40','UK100','JP225']};
+const T=[['candle','Leitura do candle'],['mkt','Cenário do mercado'],['trend','Alerta de tendência'],['pull','Alerta de pullback'],['tline','Linha de tendência'],['sr240','S/R 4h'],['sr60','S/R 1h'],['sr30','S/R 30 min'],['sr15','S/R 15 min'],['sr5','S/R 5 min']];
+const on={};T.forEach(t=>on[t[0]]=true);
+let tf=5,M=[],IMP=false,mom=0,asset='EUR/USD',dec=5;
+function base(n){const m={'BTC/USD':60000,'ETH/USD':3000,'LTC/USD':80,'XRP/USD':.6,'SOL/USD':150,'ADA/USD':.5,'DOGE/USD':.15,'BNB/USD':550,'Ouro':2300,'Prata':28,'Petróleo WTI':78,'Petróleo Brent':82,'Gás natural':2.5,US500:5200,US100:18000,US30:39000,GER40:18000,UK100:8200,JP225:38000};
+if(m[n])return m[n];if(n.includes('JPY'))return 150;if(n.includes('MXN'))return 17;if(n.includes('ZAR'))return 18;if(n.includes('TRY'))return 32;if(n.includes('BRL'))return 5.3;if(/NOK|SEK/.test(n))return 10.5;if(!n.includes('/'))return 150;return 1.1}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gen(n){let h=7;for(const ch of n)h=Math.imul(h^ch.charCodeAt(0),16777619);const r=rng(h),b=base(n),v=b*.00025;dec=b>=1000?1:b>=100?2:b>=10?3:5;
+let p=b*(.97+r()*.06),now=Math.floor(Date.now()/60000)*60000,a=[],d=0,left=0;
+for(let i=5760;i>=0;i--){if(left--<=0){left=120+r()*300|0;d=[1,-1,0,.5,-.5][r()*5|0]*v*.15}const o=p,c=o+d+(r()-.5)*v*2.2;a.push({t:now-i*60000,o,c,h:Math.max(o,c)+r()*v*.7,l:Math.min(o,c)-r()*v*.7});p=c}return a}
+function agg(n){const out=[];let g=null;for(const c of M){const k=Math.floor(c.t/(n*60000));if(!g||g.k!==k){g={k,t:k*n*60000,o:c.o,h:c.h,l:c.l,c:c.c,s:[c]};out.push(g)}else{if(c.h>g.h)g.h=c.h;if(c.l<g.l)g.l=c.l;g.c=c.c;g.s.push(c)}}return out}
+function piv(C,k){const H=[],L=[];for(let i=k;i<C.length-k;i++){let h=1,l=1;for(let j=1;j<=k;j++){if(C[i].h<=C[i-j].h||C[i].h<=C[i+j].h)h=0;if(C[i].l>=C[i-j].l||C[i].l>=C[i+j].l)l=0}if(h)H.push({i,v:C[i].h});if(l)L.push({i,v:C[i].l})}return{H,L}}
+function mkt(C){const n=C.slice(-120),off=C.length-n.length,P=piv(n,3),H=P.H.slice(-3),L=P.L.slice(-3);
+const atr=n.slice(-14).reduce((s,c)=>s+c.h-c.l,0)/Math.max(1,n.slice(-14).length),w=n.slice(-24),rg=Math.max(...w.map(c=>c.h))-Math.min(...w.map(c=>c.l));
+const up=a=>a.length>=2&&a.every((x,i)=>!i||x.v>a[i-1].v),dn=a=>a.length>=2&&a.every((x,i)=>!i||x.v<a[i-1].v);
+let s='ind';if(up(H)&&up(L))s='up';else if(dn(H)&&dn(L))s='dn';else if(rg<4*atr)s='lat';
+return{s,conf:H.length>=3&&L.length>=3&&(s==='up'||s==='dn'),H,L,atr,off}}
+function tl(m){if(!m.conf)return null;const a=m.s==='up'?m.L:m.H,p=a[0],q=a[2],mid=a[1],sl=(q.v-p.v)/(q.i-p.i),dev=Math.abs(p.v+sl*(mid.i-p.i)-mid.v);
+return dev<.5*m.atr?{i1:m.off+p.i,v1:p.v,sl}:null}
+function pb(C,m){if(m.s!=='up'&&m.s!=='dn')return null;const l=C[C.length-1],cl=C[C.length-2];
+if(m.s==='up'){const w=m.L[m.L.length-1];if(!w)return null;const hi=Math.max(...C.slice(m.off+w.i).map(c=>c.h)),r=(hi-l.c)/(hi-w.v),red=l.c<l.o||cl.c<cl.o;return r>=.2&&r<=.8&&red?{r,d:'alta'}:r>.8?{r,d:'alta',deep:1}:null}
+const w=m.H[m.H.length-1];if(!w)return null;const lo=Math.min(...C.slice(m.off+w.i).map(c=>c.l)),r=(l.c-lo)/(w.v-lo),gr=l.c>l.o||cl.c>cl.o;return r>=.2&&r<=.8&&gr?{r,d:'baixa'}:r>.8?{r,d:'baixa',deep:1}:null}
+function rd(g,N,live){const s=g.s;if(s.length<2)return'candle iniciando, poucos minutos para ler';const d=g.c>=g.o?1:-1,st=s.map(x=>(x.c-x.o)*d),h=Math.ceil(st.length/2),sum=a=>a.reduce((x,y)=>x+y,0),a=sum(st.slice(0,h))/h,b=sum(st.slice(h))/(st.length-h),mx=Math.max(...st),pk=st.indexOf(mx)+1,rc=sum(st.slice(-2));
+const pre=`${d>0?'de alta':'de baixa'} (${live?s.length+'/'+N+' min':N+' min'}): `;
+if(rc<0&&b<0)return pre+`perdeu força e reverteu nos últimos minutos (pico no min ${pk}).`;
+if(a>0&&b<a*.5){let ls=0;st.forEach((x,i)=>{if(x>=.5*mx)ls=i});return pre+`perdeu força após o min ${ls+1} (pico no min ${pk}).`}
+if(b>a*1.5&&b>0){let g2=h;for(let i=1;i<st.length;i++){if(st[i]>0&&st[i]>1.5*sum(st.slice(0,i))/i){g2=i;break}}return pre+`ganhou força a partir do min ${g2+1} (pico no min ${pk}).`}
+return pre+`força constante ao longo dos minutos (pico no min ${pk}).`}
+function sr(price){const o=[];for(const k in TFC){if(!on['sr'+k])continue;const C=agg(+k).slice(0,-1),P=piv(C,2);
+const R=P.H.filter(p=>p.v>price).sort((a,b)=>a.v-b.v)[0],S=P.L.filter(p=>p.v<price).sort((a,b)=>b.v-a.v)[0];
+if(R)o.push({p:R.v,k,t:'R'});if(S)o.push({p:S.v,k,t:'S'})}return o}
+const cv=$('#cv');
+function draw(){const C=agg(tf);if(C.length<30){$('#out').innerHTML='<div class="m warn">Dados insuficientes. Importe pelo menos 2 horas de candles de 1 min.</div>';return}
+const N=60,vis=C.slice(-N),m=mkt(C),last=C[C.length-1],price=last.c,st=C.length-vis.length;
+const W=cv.clientWidth,Hh=cv.clientHeight,dp=devicePixelRatio||1;if(cv.width!==Math.round(W*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(Hh*dp)}
+const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,Hh);
+const cs=getComputedStyle(document.documentElement),mu=cs.getPropertyValue('--mut').trim(),gd=cs.getPropertyValue('--bd').trim(),fg=cs.getPropertyValue('--fg').trim();
+let lo=Math.min(...vis.map(c=>c.l)),hi=Math.max(...vis.map(c=>c.h));const r0=hi-lo;
+const all=sr(price),lv=all.filter(l=>l.p>lo-r0&&l.p<hi+r0);lv.forEach(l=>{lo=Math.min(lo,l.p);hi=Math.max(hi,l.p)});
+const pad=(hi-lo)*.05;lo-=pad;hi+=pad;const mr=66,mt=8,mb=8,Y=p=>mt+(hi-p)/(hi-lo)*(Hh-mt-mb),cw=(W-mr)/N,X=i=>(i+.5)*cw;
+x.font='600 11px Manrope,system-ui,sans-serif';x.textBaseline='middle';
+for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4,y=Y(p);x.strokeStyle=gd;x.lineWidth=1;x.beginPath();x.moveTo(0,y);x.lineTo(W-mr,y);x.stroke();x.fillStyle=mu;x.textAlign='left';x.fillText(p.toFixed(dec),W-mr+4,y)}
+vis.forEach((c,i)=>{const col=c.c>=c.o?'#16a34a':'#dc2626',cx=X(i);x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1;x.beginPath();x.moveTo(cx,Y(c.h));x.lineTo(cx,Y(c.l));x.stroke();const y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));x.fillRect(cx-cw*.33,y1,cw*.66,Math.max(1,y2-y1))});
+lv.forEach(l=>{const y=Y(l.p),col=TFC[l.k][1];x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();x.moveTo(0,y);x.lineTo(W-mr,y);x.stroke();x.fillStyle=col;x.textAlign='left';x.fillText(`${TFC[l.k][0]} ${l.t==='R'?'resist.':'suporte'}`,4,y-6)});
+const msgs=[];const ch=(price-vis[0].o)/vis[0].o*100,ce=$('#chg');$('#px').textContent=price.toFixed(dec);ce.textContent=(ch>=0?'+':'')+ch.toFixed(2)+'%';ce.className='chg '+(ch>=0?'u':'d');$('#an').textContent=asset;$('#tfl').textContent='Candles de '+tf+' min, últimos '+N;
+if(on.tline){const t=tl(m);if(t){const e=C.length,vs=Math.max(t.i1,st),col=m.s==='up'?'#16a34a':'#dc2626';x.strokeStyle=col;x.lineWidth=2.5;x.setLineDash([7,4]);x.beginPath();x.moveTo(X(vs-st),Y(t.v1+t.sl*(vs-t.i1)));x.lineTo(X(e-st),Y(t.v1+t.sl*(e-t.i1)));x.stroke();x.setLineDash([])}
+else msgs.push(['info','Linha de tendência não traçada: a tendência ainda não está clara (precisa de 3 topos/fundos alinhados).'])}
+x.strokeStyle=fg;x.lineWidth=1;x.setLineDash([2,3]);x.beginPath();x.moveTo(0,Y(price));x.lineTo(W-mr,Y(price));x.stroke();x.setLineDash([]);x.fillStyle=fg;x.fillRect(W-mr+1,Y(price)-9,mr-2,18);x.fillStyle=cs.getPropertyValue('--card').trim();x.textAlign='left';x.fillText(price.toFixed(dec),W-mr+5,Y(price));
+if(!IMP){const p=tf*60000,s=Math.ceil((p-Date.now()%p)/1000),yy=Y(price)+10;x.fillStyle=gd;x.fillRect(W-mr+1,yy,mr-2,16);x.fillStyle=fg;x.fillText(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'),W-mr+5,yy+8)}
+if(on.candle){msgs.unshift(['info',`<b>Candle atual ${tf}m</b> ${rd(last,tf,1)}`]);msgs.push(['info',`<b>Último fechado</b> ${rd(C[C.length-2],tf,0)}`])}
+if(on.trend&&(m.s==='up'||m.s==='dn'))msgs.unshift([m.s,m.conf?`<b>Tendência de ${m.s==='up'?'alta':'baixa'} confirmada</b> (${tf}m): topos e fundos ${m.s==='up'?'ascendentes':'descendentes'}.`:`<b>Mercado assumindo tendência de ${m.s==='up'?'alta':'baixa'}</b> (${tf}m): ainda em formação, aguarde confirmação.`]);
+if(on.mkt){if(m.s==='lat')msgs.push(['warn','<b>Mercado lateralizado</b>: preço preso em faixa estreita, sem direção definida.']);else if(m.s==='ind')msgs.push(['warn','<b>Mercado indeciso</b>: topos e fundos sem padrão claro, evite antecipar direção.']);else msgs.push(['info',`Cenário: movimento de ${m.s==='up'?'alta':'baixa'} em curso. Volatilidade média por candle: ${m.atr.toFixed(dec)}.`])}
+if(on.pull){const p=pb(C,m);if(p)msgs.unshift(['warn',p.deep?`<b>Retração profunda</b> (${Math.round(p.r*100)}% da última perna de ${p.d}): a tendência pode estar sendo invalidada. Aguarde.`:`<b>Pullback em andamento</b> na tendência de ${p.d} (retração de ${Math.round(p.r*100)}% da última perna). Não entre agora: espere o movimento e o fechamento deste candle antes de qualquer entrada.`])}
+if(!msgs.length)msgs.push(['info','Ative uma função acima para ver a leitura.']);render(msgs);lgd(all);
+const pp=on.pull?pb(C,m):null,bn=$('#ban');if(pp){const t=`${asset} (${tf} min): ${pp.deep?'retração profunda, a tendência pode ter sido invalidada.':'pullback em andamento. Aguarde o candle antes de entrar.'}`;if(bn.textContent!==t)bn.textContent=t;bn.hidden=false}else bn.hidden=true}
+function render(ms){const o=$('#out');while(o.children.length>ms.length)o.lastChild.remove();ms.forEach((a,i)=>{let e=o.children[i];if(!e){e=document.createElement('div');o.appendChild(e)}const c='m '+a[0]+(a[0]!=='info'?' fl':'');if(e.className!==c)e.className=c;if(e.innerHTML!==a[1])e.innerHTML=a[1]})}
+function lgd(all){$('#lg').innerHTML=[240,60,30,15,5].map(k=>{const r=all.find(l=>l.k==k&&l.t==='R'),s=all.find(l=>l.k==k&&l.t==='S'),f=v=>v?v.p.toFixed(dec):'--';return `<div class="lr${on['sr'+k]?'':' off'}"><span class="dot" style="background:${TFC[k][1]}"></span><b>${TFC[k][0]}</b><span class="lv rs">${f(r)}</span><span class="lv sp">${f(s)}</span></div>`}).join('')}
+function tick(){if(IMP||SRC==='live')return;const L=M[M.length-1],nt=Math.floor(Date.now()/60000)*60000,v=L.c*.00025/7;mom=mom*.97+(Math.random()-.5)*v;const c=L.c+mom+(Math.random()-.5)*v;
+if(nt>L.t){M.push({t:nt,o:L.c,h:Math.max(L.c,c),l:Math.min(L.c,c),c});M.shift()}else{L.c=c;if(c>L.h)L.h=c;if(c<L.l)L.l=c}draw()}
+function setSrcOld(){$('#lv').textContent=IMP?'Dados importados':'Simulação ao vivo';$('#src').textContent=IMP?`Dados importados: ${M.length} candles de 1 min (análise estática).`:'Dados simulados para demonstração (sem conexão com a IQ Option). Importe um CSV de 1 min para analisar dados reais.'}
+let SRC='sim',PROV='',ws=null,last=0;
+function conn(){try{ws=new WebSocket((location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/ws')}catch(e){return}
+ws.onopen=()=>ws.send(JSON.stringify({sub:asset}));
+ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.asset!==asset||IMP)return;
+if(d.type==='hist'){if(!d.candles.length)return;M=d.candles;SRC='live';PROV=d.provider;const q=M[M.length-1].c;dec=q>=1000?2:q>=10?3:q>=1?5:6;last=Date.now();setSrc();draw()}
+else if(d.type==='c'&&SRC==='live'){const L=M[M.length-1];last=Date.now();if(d.c.t===L.t)M[M.length-1]=d.c;else if(d.c.t>L.t){M.push(d.c);M.shift()}draw()}
+else if(d.type==='err'){SRC='sim';setSrc()}};
+ws.onclose=()=>setTimeout(conn,3000)}
+function setSrc(){const l=SRC==='live'&&!IMP;$('#lv').textContent=IMP?'Dados importados':l?'Ao vivo':'Simulação';$('#lv').classList.toggle('sim',!l);$('#src').textContent=IMP?`Dados importados: ${M.length} candles de 1 min (análise estática).`:l?'':'Dados simulados: sem feed real para este ativo ou servidor desligado. Não opere com esta leitura.'}
+function load(n){asset=n;IMP=false;SRC='sim';M=gen(n);setSrc();draw();if(ws&&ws.readyState===1)ws.send(JSON.stringify({sub:n}))}
+const sel=$('#as');for(const g in G){const o=document.createElement('optgroup');o.label=g;G[g].forEach(n=>{const op=document.createElement('option');op.textContent=n;o.appendChild(op)});sel.appendChild(o)}
+sel.onchange=()=>load(sel.value);
+$('#tg').innerHTML=T.map(t=>`<button class="b" data-k="${t[0]}" aria-pressed="true"><span class="dot" style="${t[0].startsWith('sr')?'background:'+TFC[t[0].slice(2)][1]:''}"></span>${t[1]}</button>`).join('');
+$('#tg').insertAdjacentHTML('afterbegin','<div class="gl">Leituras</div>');$('#tg').querySelector('[data-k="sr240"]').insertAdjacentHTML('beforebegin','<div class="gl">Suporte e resistência (uma cor por tempo gráfico)</div>');
+$('#tg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;on[k]=!on[k];b.setAttribute('aria-pressed',on[k]);draw()};
+[5,15].forEach(n=>$('#t'+n).onclick=()=>{tf=n;$('#t5').setAttribute('aria-pressed',n===5);$('#t15').setAttribute('aria-pressed',n===15);draw()});
+$('#f').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{const a=[];txt.split(/\r?\n/).forEach(l=>{const p=l.split(/[,;\t]/);if(p.length<5)return;let t=+p[0];if(isNaN(t))t=Date.parse(p[0]);else if(t<1e11)t*=1000;const o=+p[1],h=+p[2],lw=+p[3],c=+p[4];if([t,o,h,lw,c].some(isNaN))return;a.push({t:Math.floor(t/60000)*60000,o,h,l:lw,c})});
+a.sort((x,y)=>x.t-y.t);if(a.length<120){$('#src').textContent='CSV inválido: use colunas tempo,abertura,máxima,mínima,fechamento (1 min), mínimo 120 linhas.';return}M=a;IMP=true;SRC='csv';dec=a[0].c>=1000?1:a[0].c>=100?2:a[0].c>=10?3:5;setSrc();draw()})};
+$('#th').onclick=()=>{const r=document.documentElement;r.dataset.theme=getComputedStyle(r).colorScheme==='dark'?'light':'dark';draw()};
+addEventListener('resize',draw);function clk(){const n=Date.now(),d=new Date(n),f=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+$('#ck').textContent=d.toLocaleTimeString('pt-BR');$('#ckd').textContent=d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'});
+[5,15].forEach(k=>{const p=k*60000,el=n%p,s=Math.ceil((p-el)/1000),lo=!IMP&&s<=10,b=$('#cd'+k),u=$('#p'+k);b.textContent=IMP?'--:--':f(s);b.className=lo?'lo':'';u.style.width=(IMP?0:el/p*100)+'%';u.className=lo?'lo':'';$('#m'+k).textContent=IMP?'dados importados':'minuto '+(Math.floor(el/60000)+1)+' de '+k;$('#c'+k).classList.toggle('on',k===tf)})}
+setInterval(clk,250);clk();conn();load(asset);setInterval(tick,1000);
+setInterval(()=>{if(SRC!=='live'||IMP)return;const s=(Date.now()-last)/1000,o=s>30;$('#src').textContent=`Fonte: ${PROV}. Último preço há ${s.toFixed(1)} s.${o?' Atenção: feed parado ou mercado fechado, não opere com esta leitura.':''}`;$('#lv').textContent=o?'Sem dados':'Ao vivo';$('#lv').classList.toggle('sim',o)},500);
+</script></body></html>

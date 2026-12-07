@@ -1,6 +1,15 @@
 {
-  "name": "leitor-candles",
-  "version": "1.0.0",
-  "scripts": { "start": "node server.js" },
-  "dependencies": { "ws": "^8.18.0" }
+  "name": "leitor-de-candles",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Leitor de candles com análise técnica e alertas para opções binárias",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
 }
